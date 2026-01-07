@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>DDP Hesaplama</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(to bottom, #1e293b, #1a253a);
+            min-height: 100vh;
+            color: #e5e7eb;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            max-width: 840px;
+            width: 100%;
+        }
+
+        .card {
+            background: radial-gradient(circle at top, rgba(31, 41, 55, .65) 0%, rgba(15, 23, 42, .75) 50%, rgba(15, 23, 42, .95) 100%);
+            border: 1px solid rgba(255, 255, 255, .02);
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, .22);
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        #add-product {
+            background: linear-gradient(160deg, #f97316 0%, #f59e0b 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .product-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            background: rgba(31, 41, 55, .4);
+            padding: 16px;
+            border-radius: 14px;
+            margin-top: 16px;
+            align-items: flex-end;
+        }
+
+        .input-group {
+            flex: 1 1 250px;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+
+        .fixed-costs-section {
+            margin-top: 16px;
+            margin-bottom: 24px;
+        }
+
+
+        .input-group label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .input-group input {
+            background: rgba(31, 41, 55, .6);
+            border: 1px solid rgba(148, 163, 184, .2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #fff;
+        }
+
+        .input-group input:disabled {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+            color: #6b7280;
+            cursor: default;
+            font-style: italic;
+        }
+
+        input[readonly] {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px dashed rgba(148, 163, 184, 0.3);
+            color: #cbd5e1;
+            font-style: italic;
+            cursor: default;
+        }
+
+
+        .remove-btn {
+            background: rgba(248, 113, 113, .15);
+            border: 1px solid rgba(248, 113, 113, .35);
+            color: #ef4444;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            font-size: 16px;
+            cursor: pointer;
+            align-self: flex-start;
+            margin-top: 22px;
+        }
+
+        .summary {
+            display: flex;
+            justify-content: center;
+            gap: 120px;
+            margin-top: 24px;
+            text-align: center;
+            flex-wrap: wrap;
+        }
+
+
+        .summary div {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .label {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .value {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .checkbox-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 12px;
+            margin-bottom: 24px;
+        }
+
+        .checkbox-row label {
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 14px;
+            color: #e5e7eb;
+            cursor: pointer;
+            white-space: nowrap;
+            justify-content: flex-start;
+            transition: border 0.2s, background 0.2s;
+        }
+
+        .checkbox-row input[type="checkbox"]:checked:focus-visible+span,
+        .checkbox-row input[type="checkbox"]:checked+span {
+            border: 2px solid #fb923c;
+            background-color: rgba(34, 197, 94, 0.08);
+            border-radius: 8px;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            margin-right: 8px;
+        }
+
+        .checkbox-row label:has(input[type="checkbox"]:checked) {
+            border: 2px solid #fb923c;
+            background-color: rgba(34, 197, 94, 0.08);
+        }
+
+        .card h1.centered {
+            text-align: center;
+        }
+
+        .total-results .value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .card.total-results {
+            padding: 32px 24px;
+        }
+
+        .card.total-results h1.centered {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card.total-results .summary {
+            gap: 100px;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .card.total-results .summary .value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .card.total-results .summary .label {
+            font-size: 14px;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+
+        .card:nth-of-type(2) .summary .value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .card:nth-of-type(2) .summary .label {
+            font-size: 14px;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+
+        .card:first-of-type .summary {
+            gap: 80px;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .card:first-of-type .summary .value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .card:first-of-type .summary .label {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: 4px;
+        }
+
+
+        .summary div {
+            width: auto;
+            min-width: 180px;
+        }
+
+
+        #shipping-summary+.label,
+        .summary .label {
+            font-size: 14px;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+
+
+        .card:nth-of-type(2) .summary div {
+            width: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card:nth-of-type(2) .summary .label {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: 4px;
+        }
+
+        .card:nth-of-type(2) .summary .value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+
+
+        @media (max-width: 640px) {
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .product-row {
+                flex-direction: column;
+            }
+
+            .checkbox-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header-bar">
+                <h1>DDP Hesaplama</h1>
+                <button id="add-product">Ürün Ekle</button>
+            </div>
+            <div id="product-container"></div>
+            <div class="summary">
+                <div><span class="label">Ürün Bedeli Toplam</span><span id="total-price" class="value">0</span></div>
+                <div><span class="label">Gümrük Vergisi Toplam</span><span id="total-duty" class="value">0</span></div>
+                <div><span class="label">Genel Toplam</span><span id="grand-total" class="value">0</span></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h1 style="margin-bottom: 16px;">Nakliye Masrafları</h1>
+
+            <div class="input-group">
+                <label for="loading-fee">Yükleme Bedeli ($)</label>
+                <input type="text" id="loading-fee" placeholder="0">
+            </div>
+
+            <div class="input-group" style="margin-top: 24px;">
+                <label for="tampon-fee">Kalisan Tampon Bedeli ($)</label>
+                <input type="text" id="tampon-fee" placeholder="0">
+            </div>
+
+            <div class="input-group">
+                <label for="mpf-fee">MPF (Merchandise Processing Fee) ($)</label>
+                <input type="text" id="mpf-fee" placeholder="0" />
+            </div>
+
+            <div class="input-group">
+                <label>HMF (Harbor Maintenance Fee – Ürün Bedeli'nin %0.125'i)</label>
+                <input type="text" id="hmf-fee" readonly placeholder="0" />
+            </div>
+
+            <div class="fixed-costs-section">
+                <span class="label">Sabit Masraflar:</span>
+                <div class="checkbox-row">
+                    <label>
+                        <input type="checkbox" class="fixed-cost" value="200" />
+                        Pre-Pull ($200)
+                    </label>
+                    <label>
+                        <input type="checkbox" class="fixed-cost" value="275" />
+                        Congestion Fee ($275)
+                    </label>
+                    <label>
+                        <input type="checkbox" class="fixed-cost" value="150" />
+                        Chasis Split ($150)
+                    </label>
+                    <label>
+                        <input type="checkbox" class="fixed-cost" value="70" />
+                        Storage / Day ($70)
+                    </label>
+                </div>
+
+                <div class="summary" style="margin-top: 0;">
+                    <div>
+                        <span class="label">Nakliye Bedeli</span>
+                        <span id="shipping-summary" class="value">0</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+        <div class="card">
+            <h1 style="margin-bottom: 16px;">Handling Fee Oranı</h1>
+
+            <div class="input-group">
+                <label for="handling-percent">Handling Fee Oranı (%)</label>
+                <input type="number" id="handling-percent" value="15" min="0" step="0.1" />
+            </div>
+        </div>
+
+        <div class="card total-results">
+            <h1 class="centered">Toplam Sonuçlar</h1>
+            <div class="summary">
+                <div>
+                    <span class="label">Nakliye Bedeli</span>
+                    <span id="final-shipping" class="value">0</span>
+                </div>
+                <div>
+                    <span class="label" id="handling-label" style="white-space: nowrap;">Handling Fee<br>(Ürün Toplam
+                        Bedeli'nin %15)</span>
+                    <span id="final-handling" class="value">0</span>
+                </div>
+            </div>
+        </div>
+        <div class="card total-results">
+            <h1 class="centered">Son Toplam</h1>
+            <div class="summary" style="justify-content: center;">
+                <div>
+                    <span class="label">Toplam Tutar</span>
+                    <span id="final-total" class="value">0</span>
+                </div>
+            </div>
+        </div>
+        <script>
+
+            const formatter = new Intl.NumberFormat('tr-TR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+
+            const loadingFeeInput = document.getElementById('loading-fee');
+            const tamponFeeInput = document.getElementById('tampon-fee');
+            const fixedCheckboxes = document.querySelectorAll('.fixed-cost');
+            const mpfFeeInput = document.getElementById('mpf-fee');
+            const hmfFeeInput = document.getElementById('hmf-fee');
+            const handlingPercentInput = document.getElementById('handling-percent');
+            const handlingLabel = document.getElementById('handling-label');
+
+
+
+
+            function handleInputRaw(input) {
+                let raw = input.value;
+
+
+                const hasComma = raw.includes(',');
+                const hasDot = raw.includes('.');
+
+                if (hasComma && hasDot) {
+
+                    raw = raw.replace(/\./g, '').replace(',', '.');
+                } else if (hasComma) {
+                    raw = raw.replace(',', '.');
+                } else {
+                    raw = raw.replace(/[^\d.]/g, '');
+                }
+
+                const num = parseFloat(raw);
+                input.dataset.units = isNaN(num) ? 0 : num.toFixed(2);
+            }
+
+
+
+            function formatLive(input) {
+                const num = parseFloat(input.dataset.units || 0);
+                input.value = formatter.format(num);
+            }
+
+
+            function updateShippingFee() {
+                const loading = parseFloat(loadingFeeInput.dataset.units || 0);
+                const tampon = parseFloat(tamponFeeInput.dataset.units || 0);
+                const mpf = parseFloat(mpfFeeInput.dataset.units || 0);
+                const hmf = parseFloat(hmfFeeInput.dataset.units || 0);
+
+                let fixedCosts = 0;
+                fixedCheckboxes.forEach(cb => {
+                    if (cb.checked) {
+                        fixedCosts += parseFloat(cb.value);
+                    }
+                });
+
+                // Gümrük vergisi toplamını hesapla
+                let totalDuty = 0;
+                document.querySelectorAll('.product-row').forEach(row => {
+                    const priceInput = row.querySelector('.price-input');
+                    const dutyInput = row.querySelector('.duty-input');
+                    const price = parseFloat(priceInput?.dataset.units || 0);
+                    const duty = parseFloat(dutyInput?.value || 0);
+                    totalDuty += price * duty / 100;
+                });
+
+                const shippingTotal = loading + tampon + mpf + hmf + fixedCosts + totalDuty;
+
+                document.getElementById('shipping-summary').textContent = formatter.format(shippingTotal);
+                document.getElementById('final-shipping').textContent = formatter.format(shippingTotal);
+
+                // Son Toplam hesapla (Nakliye Bedeli + Handling Fee)
+                const handlingPercent = parseFloat(handlingPercentInput.value || 0);
+                let totalPrice = 0;
+                document.querySelectorAll('.product-row').forEach(row => {
+                    const priceInput = row.querySelector('.price-input');
+                    const price = parseFloat(priceInput?.dataset.units || 0);
+                    totalPrice += price;
+                });
+                const handlingFee = totalPrice * (handlingPercent / 100);
+                const finalTotal = shippingTotal + handlingFee;
+                document.getElementById('final-total').textContent = formatter.format(finalTotal);
+            }
+
+
+            function updateTotals() {
+                let totalPrice = 0;
+                let totalDuty = 0;
+
+                document.querySelectorAll('.product-row').forEach(row => {
+                    const priceInput = row.querySelector('.price-input');
+                    const dutyInput = row.querySelector('.duty-input');
+                    const price = parseFloat(priceInput?.dataset.units || 0);
+                    const duty = parseFloat(dutyInput?.value || 0);
+                    totalPrice += price;
+                    totalDuty += price * duty / 100;
+                });
+
+                const grandTotal = totalPrice + totalDuty;
+                const handlingPercent = parseFloat(handlingPercentInput.value || 0);
+                const handlingFee = totalPrice * (handlingPercent / 100);
+
+                const hmfFee = totalPrice * 0.00125;
+
+                document.getElementById('total-price').textContent = formatter.format(totalPrice);
+                document.getElementById('total-duty').textContent = formatter.format(totalDuty);
+                document.getElementById('grand-total').textContent = formatter.format(grandTotal);
+
+                document.getElementById('final-handling').textContent =
+                    formatter.format(handlingFee);
+
+                handlingLabel.innerHTML = `Handling Fee<br>(Ürün Toplam Bedeli'nin %${handlingPercent})`;
+
+                hmfFeeInput.dataset.units = hmfFee.toFixed(2);
+                hmfFeeInput.value = formatter.format(hmfFee);
+
+                updateShippingFee();
+            }
+
+
+            loadingFeeInput.addEventListener('input', () => {
+                handleInputRaw(loadingFeeInput);
+                updateShippingFee();
+            });
+            loadingFeeInput.addEventListener('blur', () => formatLive(loadingFeeInput));
+
+
+            tamponFeeInput.addEventListener('input', () => {
+                handleInputRaw(tamponFeeInput);
+                updateShippingFee();
+            });
+            tamponFeeInput.addEventListener('blur', () => formatLive(tamponFeeInput));
+
+            mpfFeeInput.addEventListener('input', () => {
+                handleInputRaw(mpfFeeInput);
+                updateShippingFee();
+            });
+            mpfFeeInput.addEventListener('blur', () => formatLive(mpfFeeInput));
+
+
+            fixedCheckboxes.forEach(cb => {
+                cb.addEventListener('change', updateShippingFee);
+            });
+
+            handlingPercentInput.addEventListener('input', updateTotals);
+
+
+            function addProduct() {
+                const container = document.getElementById('product-container');
+                const row = document.createElement('div');
+                row.className = 'product-row';
+                row.innerHTML = `
+                <div class="input-group">
+                  <label>Ürün Bedeli ($)</label>
+                  <input type="text" class="price-input" placeholder="0" />
+                </div>
+                <div class="input-group">
+                  <label>Gümrük Vergisi (%)</label>
+                  <input type="number" class="duty-input" placeholder="0" step="any" />
+                </div>
+                <button class="remove-btn">×</button>
+              `;
+                container.appendChild(row);
+
+                const priceInput = row.querySelector('.price-input');
+                const dutyInput = row.querySelector('.duty-input');
+                const removeBtn = row.querySelector('.remove-btn');
+
+
+                priceInput.addEventListener('input', () => {
+                    handleInputRaw(priceInput);
+                    updateTotals();
+                });
+                priceInput.addEventListener('blur', () => formatLive(priceInput));
+
+
+                dutyInput.addEventListener('input', updateTotals);
+
+
+                removeBtn.addEventListener('click', () => {
+                    row.remove();
+                    updateTotals();
+                });
+            }
+
+            document.getElementById('add-product').addEventListener('click', addProduct);
+
+
+            addProduct();
+        </script>
